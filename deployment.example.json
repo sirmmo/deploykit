@@ -1,0 +1,41 @@
+{
+  "$schema": "./deployment.schema.json",
+  "project": "my-app",
+  "services": [
+    {
+      "name": "frontend",
+      "type": "static",
+      "platform": "netlify",
+      "source": "./frontend",
+      "build": {
+        "command": "npm run build",
+        "output_dir": "dist",
+        "env": {
+          "NODE_VERSION": "20",
+          "VITE_API_URL": "${backend.url}"
+        }
+      },
+      "env_vars": {
+        "VITE_API_URL": "${services.backend.url}"
+      },
+      "domain": "my-app.netlify.app"
+    },
+    {
+      "name": "backend",
+      "type": "web",
+      "platform": "railway",
+      "source": "./backend",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "env_vars": {
+        "DATABASE_URL": "${secrets.DATABASE_URL}",
+        "SECRET_KEY": "${secrets.SECRET_KEY}"
+      }
+    }
+  ],
+  "secrets": {
+    "source": "env",
+    "keys": ["DATABASE_URL", "SECRET_KEY", "GITHUB_CLIENT_SECRET"]
+  }
+}
